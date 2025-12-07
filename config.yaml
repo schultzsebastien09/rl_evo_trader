@@ -1,0 +1,35 @@
+timeframe: "5m"
+evolution_steps: 5000
+styles_per_asset: 30
+
+assets:
+  - "BTC/USDT"
+  - "ETH/USDT"
+  - "SOL/USDT"
+  - "XRP/USDT"
+  - "BNB/USDT"
+
+mode: "long_only"
+
+model:
+  hidden_dim: 128
+  n_heads: 4
+  n_layers: 3
+  quantiles: 32
+
+training:
+  batch_size: 64
+  lr: 0.0001
+  gamma: 0.998
+  warmup: 2000
+
+replay_buffer:
+  capacity: 200000
+  alpha: 0.6
+  beta_start: 0.4
+  beta_frames: 500000
+
+evolution:
+  mutation_rate: 0.15
+  elite_fraction: 0.15
+  cull_fraction: 0.25

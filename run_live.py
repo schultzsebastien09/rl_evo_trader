@@ -1,0 +1,1 @@
+print('Live trading placeholder — connects to Binance via ccxt')
