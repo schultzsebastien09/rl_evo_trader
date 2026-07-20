@@ -1,35 +1,41 @@
-timeframe: "5m"
-evolution_steps: 5000
-styles_per_asset: 30
+# =============================================================================
+# RL Trading Bot configuration
+# =============================================================================
 
-assets:
-  - "BTC/USDT"
-  - "ETH/USDT"
-  - "SOL/USDT"
-  - "XRP/USDT"
-  - "BNB/USDT"
+# --- Market / data ----------------------------------------------------------
+data:
+  symbol: "SPY"          # ticker to trade (US equity)
+  timeframe: "1Hour"     # Alpaca bar size: 1Min, 5Min, 15Min, 1Hour, 1Day
+  start: "2018-01-01"    # historical data start (for training/backtest)
+  end: "2024-12-31"      # historical data end
+  train_split: 0.8       # fraction of data used for training (rest = backtest)
+  cache_dir: "data_cache"
 
-mode: "long_only"
+# --- Trading environment ----------------------------------------------------
+env:
+  window_size: 32        # number of past bars fed to the agent each step
+  initial_balance: 100000.0
+  fee: 0.0005            # per-trade cost as a fraction of traded notional
+  max_position: 1.0      # max fraction of equity allocated to the asset
+  reward_scaling: 100.0  # scales log-return reward for stable learning
 
-model:
-  hidden_dim: 128
-  n_heads: 4
-  n_layers: 3
-  quantiles: 32
+# --- RL agent (PPO) ---------------------------------------------------------
+agent:
+  algo: "PPO"
+  policy: "MlpPolicy"
+  total_timesteps: 300000
+  learning_rate: 0.0003
+  n_steps: 2048
+  batch_size: 256
+  gamma: 0.99
+  gae_lambda: 0.95
+  ent_coef: 0.01
+  seed: 42
+  model_path: "models/ppo_trader.zip"
+  tensorboard_log: "runs"
 
-training:
-  batch_size: 64
-  lr: 0.0001
-  gamma: 0.998
-  warmup: 2000
-
-replay_buffer:
-  capacity: 200000
-  alpha: 0.6
-  beta_start: 0.4
-  beta_frames: 500000
-
-evolution:
-  mutation_rate: 0.15
-  elite_fraction: 0.15
-  cull_fraction: 0.25
+# --- Live / paper trading ---------------------------------------------------
+live:
+  paper: true            # true = Alpaca paper account, false = real money
+  poll_seconds: 60       # how often to re-evaluate the policy
+  trade_qty_mode: "target"  # size positions to the agent's target allocation
